@@ -1,0 +1,173 @@
+:root {
+  /* 品牌渐变色 */
+  --brand-start: #FF6B35;
+  --brand-end: #F7931E;
+  --brand-gradient: linear-gradient(135deg, #FF6B35, #F7931E);
+  --brand-gradient-light: linear-gradient(135deg, #FF8A5C, #FFB088);
+  --brand-gradient-bg: linear-gradient(135deg, #FFE8D6, #FFF0E0);
+
+  /* 辅助色 */
+  --coral: #FF6F61;
+  --coral-light: #FF9A8B;
+  --navy: #4A4A6A;
+  --navy-light: #6C6C8A;
+  --mint: #2ECC71;
+  --mint-light: #58D68D;
+  --gold: #F1C40F;
+  --gold-dark: #F39C12;
+  --danger: #E74C3C;
+
+  /* 中性色 */
+  --white: #FFFFFF;
+  --bg-page: #F8F9FA;
+  --border: #F0F1F3;
+  --border-input: #E0E0E6;
+  --placeholder: #BDC3C7;
+  --text-secondary: #5A5A7A;
+  --text-body: #3D3D5A;
+  --text-title: #2D2D3F;
+  --text-dark: #1A1A2E;
+
+  /* 阴影 */
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.06);
+  --shadow-md: 0 4px 12px rgba(0,0,0,0.08);
+  --shadow-lg: 0 8px 30px rgba(0,0,0,0.12);
+  --shadow-brand: 0 8px 30px rgba(255,107,53,0.3);
+  --shadow-card-hover: 0 12px 40px rgba(0,0,0,0.15);
+
+  /* 圆角 */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+
+  /* 字体 */
+  --font-cn: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --font-en: 'Inter', -apple-system, sans-serif;
+  --font-price: 'DIN Alternate', 'Inter', sans-serif;
+
+  /* 过渡 */
+  --transition: 0.3s ease;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: var(--font-cn);
+  background: var(--bg-page);
+  color: var(--text-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: var(--brand-start); text-decoration: none; }
+a:hover { color: var(--brand-end); }
+
+/* 全局按钮覆盖 */
+.el-button--primary {
+  --el-button-bg-color: var(--brand-start);
+  --el-button-border-color: var(--brand-start);
+  --el-button-hover-bg-color: var(--brand-end);
+  --el-button-hover-border-color: var(--brand-end);
+  border-radius: var(--radius-md) !important;
+  font-weight: 600;
+  transition: all var(--transition);
+}
+.el-button--primary:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-brand);
+}
+
+/* 全局输入框覆盖 */
+.el-input__wrapper {
+  border-radius: var(--radius-md) !important;
+  transition: all var(--transition);
+}
+.el-input.is-focus .el-input__wrapper {
+  box-shadow: 0 0 0 1px var(--brand-start) inset !important;
+}
+
+/* 全局卡片 */
+.el-card {
+  border-radius: var(--radius-lg) !important;
+  border: none !important;
+  box-shadow: var(--shadow-sm);
+  transition: all var(--transition);
+}
+.el-card:hover {
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
+}
+
+/* ===== 微交互动效 ===== */
+
+/* 卡片悬浮上浮 + 阴影 */
+.card-lift {
+  transition: transform 0.25s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+              box-shadow 0.25s ease;
+}
+.card-lift:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-card-hover);
+}
+
+/* 按钮点击回弹 */
+.btn-bounce:active {
+  transform: scale(0.96) !important;
+}
+
+/* 链接下划线动画 */
+.link-underline {
+  position: relative;
+  text-decoration: none;
+}
+.link-underline::after {
+  content: '';
+  position: absolute;
+  bottom: -2px; left: 0;
+  width: 0; height: 2px;
+  background: var(--brand-gradient);
+  transition: width 0.3s ease;
+}
+.link-underline:hover::after { width: 100%; }
+
+/* 淡入动画 */
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.animate-in {
+  animation: fadeInUp 0.5s ease both;
+}
+.stagger-1 { animation-delay: 0.05s; }
+.stagger-2 { animation-delay: 0.10s; }
+.stagger-3 { animation-delay: 0.15s; }
+.stagger-4 { animation-delay: 0.20s; }
+
+/* 脉冲呼吸 */
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.5; }
+}
+.loading-pulse {
+  animation: pulse 1.5s ease-in-out infinite;
+}
+
+/* 平滑滚动 */
+html { scroll-behavior: smooth; }
+
+/* 选中文本颜色 */
+::selection {
+  background: var(--brand-start);
+  color: #fff;
+}
+
+/* 图片懒加载占位 */
+img { transition: opacity 0.4s ease; }
+img[loading] { opacity: 0; }
+img.loaded { opacity: 1; }
+
+/* 输入框过渡 */
+input, textarea, select {
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
