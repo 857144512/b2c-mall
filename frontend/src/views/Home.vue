@@ -1,14 +1,20 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { getProductList } from '@/api/product'
 import { getCategoryTree } from '@/api/category'
 import type { ProductVO, CategoryVO } from '@/types'
+import request from "@/utils/request"
+import type { Result } from "@/types"
 import { PictureFilled } from '@element-plus/icons-vue'
 
 const router = useRouter()
 const products = ref<ProductVO[]>([])
 const categories = ref<CategoryVO[]>([])
+const banners = ref<any[]>([])
+const brands = ref<any[]>([])
+const currentBanner = ref(0)
+let bannerTimer: any = null
 
 onMounted(async () => {
   try {
@@ -19,7 +25,13 @@ onMounted(async () => {
     products.value = prodRes.data.records
     categories.value = catRes.data
   } catch {}
+
+    try { const br = await request.get<Result<any[]>>("/content/banners"); banners.value = br.data.data } catch {}
+    try { const bd = await request.get<Result<any[]>>("/brand/list"); brands.value = bd.data.data } catch {}
+    bannerTimer = setInterval(() => { if (banners.value.length) currentBanner.value = (currentBanner.value + 1) % banners.value.length }, 4000)
 })
+
+onUnmounted(() => { if (bannerTimer) clearInterval(bannerTimer) })
 
 const goDetail = (id: number) => router.push(`/product/${id}`)
 const goCategory = (id: number) => router.push(`/products?categoryId=${id}`)
@@ -27,6 +39,17 @@ const goCategory = (id: number) => router.push(`/products?categoryId=${id}`)
 
 <template>
   <div class="home-page">
+    <!-- Banner轮播 -->
+    <section v-if="banners.length" class="banner-section">
+      <div class="banner-track">
+        <div v-for="(b, i) in banners" :key="b.id" class="banner-item" :class="{ active: currentBanner === i }" @click="b.linkUrl && router.push(b.linkUrl)">
+          <div class="banner-bg" :style="{ background: [&apos;linear-gradient(135deg,#FF6B35,#FFB088)&apos;,&apos;linear-gradient(135deg,#4A4A6A,#6C6C8A)&apos;,&apos;linear-gradient(135deg,#2ECC71,#58D68D)&apos;][i] }">
+            <h3>{{ b.title || &apos;精选好物&apos; }}</h3>
+          </div>
+        </div>
+      </div>
+      <div class="banner-dots"><span v-for="(b,i) in banners" :key="i" :class="{ active: currentBanner === i }" @click="currentBanner = i"></span></div>
+    </section>
     <!-- Hero Banner -->
     <section class="hero">
       <div class="hero-content">
@@ -167,3 +190,20 @@ const goCategory = (id: number) => router.push(`/products?categoryId=${id}`)
 
 .empty-hint { text-align: center; color: var(--placeholder); padding: 48px 0; font-size: 15px; }
 </style>
+
+/* Banner */
+.banner-section { margin-bottom: 32px; border-radius: var(--radius-xl); overflow: hidden; position: relative; }
+.banner-track { display: flex; }
+.banner-item { flex: 0 0 100%; cursor: pointer; display: none; }
+.banner-item.active { display: block; animation: fadeIn .5s ease; }
+.banner-bg { padding: 64px 48px; color: #fff; }
+.banner-bg h3 { font-size: 32px; margin: 0; }
+.banner-dots { display: flex; justify-content: center; gap: 8px; padding: 12px; position: absolute; bottom: 0; width: 100%; }
+.banner-dots span { width: 10px; height: 10px; border-radius: 50%; background: rgba(255,255,255,.4); cursor: pointer; transition: all var(--transition); }
+.banner-dots span.active { background: #fff; width: 24px; border-radius: 5px; }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+/* Brand strip */
+.brand-strip { display: flex; gap: 16px; margin-bottom: 48px; overflow-x: auto; padding-bottom: 8px; }
+.brand-item { flex-shrink: 0; background: #fff; border-radius: var(--radius-lg); padding: 16px 28px; cursor: pointer; border: 1px solid var(--border); transition: all var(--transition); text-align: center; font-weight: 600; font-size: 15px; }
+.brand-item:hover { box-shadow: var(--shadow-md); border-color: var(--brand-start); }

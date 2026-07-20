@@ -31,6 +31,7 @@ const goSearch = (kw: string) => {
           <router-link to="/profile"><el-button text class="nav-btn">个人中心</el-button></router-link>
           <router-link v-if="userStore.isAdmin" to="/admin"><el-button text class="nav-btn">管理后台</el-button></router-link>
           <router-link to="/orders"><el-button text class="nav-btn">我的订单</el-button></router-link>
+          <router-link to="/favorites"><el-button text class="nav-btn">收藏</el-button></router-link>
           <el-button text class="nav-btn" @click="userStore.logout(); router.push('/')">退出</el-button>
         </template>
         <template v-else>
