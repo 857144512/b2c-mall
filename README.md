@@ -10,18 +10,27 @@ Full-stack e-commerce platform built with Spring Boot and Vue 3.
 
 **Customer**
 - Browse products across 6 categories with 15 sub-categories
-- Search & filter products by keyword and category
+- Search & filter by keyword, category, and brand
 - Shopping cart with quantity management
-- Order placement with shipping info
+- Order placement with shipping info + pay/confirm/cancel flow
 - User registration & login (JWT)
 - Personal profile management
+- Product favorites / wishlist
+- Browse history tracking
+- Coupon center (claim & use)
+- Product reviews & ratings
+- Member points & loyalty levels
 
 **Admin**
-- Dashboard with revenue, order, and user statistics
-- Product CRUD (add / edit / delete)
+- Dashboard with revenue, order, and user stats + category distribution chart
+- Product CRUD with image upload
+- Brand management (add / edit / delete)
 - Category management (parent & sub-categories)
 - Order management with status filtering & shipping
 - User management (enable / disable accounts)
+- Banner carousel management
+- Coupon management
+- Return/refund approval
 
 ## Tech Stack
 
@@ -125,6 +134,9 @@ Open **http://localhost:5174** in your browser.
 | GET | `/product/list` | Product list (paginated) |
 | GET | `/product/{id}` | Product detail |
 | GET | `/category/tree` | Category tree |
+| GET | `/brand/list` | Brand list |
+| GET | `/content/banners` | Homepage banners |
+| GET | `/review/product/{id}` | Product reviews |
 
 ### Authenticated
 | Method | Path | Description |
@@ -132,24 +144,33 @@ Open **http://localhost:5174** in your browser.
 | GET | `/user/current` | Current user info |
 | PUT | `/profile` | Update profile |
 | POST | `/order/create` | Place order |
-| GET | `/order/list` | My orders |
+| GET | `/order/list` | My orders (with status filter) |
+| POST | `/order/{id}/pay` | Pay order |
 | POST | `/order/{id}/cancel` | Cancel order |
+| POST | `/order/{id}/confirm` | Confirm receipt |
+| GET | `/favorite/list` | My favorites |
+| POST | `/favorite/toggle` | Toggle favorite |
+| GET | `/coupon/available` | Available coupons |
+| POST | `/coupon/claim/{id}` | Claim coupon |
+| GET | `/coupon/my` | My coupons |
+| POST | `/review` | Write review |
+| POST | `/return` | Apply return |
+| GET | `/return/my` | My return requests |
 
 ### Admin (requires ROLE_ADMIN)
 | Method | Path | Description |
 |---|---|---|
 | GET | `/admin/stats` | Dashboard statistics |
-| GET | `/admin/orders` | All orders |
+| GET | `/admin/orders` | All orders (with status filter) |
 | POST | `/admin/orders/{id}/ship` | Ship order |
-| POST | `/admin/products` | Add product |
-| PUT | `/admin/products/{id}` | Update product |
-| DELETE | `/admin/products/{id}` | Delete product |
+| GET/POST/PUT/DELETE | `/admin/products` | Product CRUD |
+| POST | `/admin/upload` | Upload product image |
+| GET/POST/PUT/DELETE | `/admin/brands` | Brand CRUD |
+| GET/POST/PUT/DELETE | `/admin/categories` | Category CRUD |
+| GET/POST/DELETE | `/content/admin/banners` | Banner management |
 | GET | `/admin/users` | User list |
 | PUT | `/admin/users/{id}/status` | Toggle user status |
-| GET | `/admin/categories` | Category list |
-| POST | `/admin/categories` | Add category |
-| PUT | `/admin/categories/{id}` | Update category |
-| DELETE | `/admin/categories/{id}` | Delete category |
+| GET/PUT | `/return/admin` | Return request management |
 
 ## Design System
 
