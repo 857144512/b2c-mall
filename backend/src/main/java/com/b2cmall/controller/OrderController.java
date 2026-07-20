@@ -25,14 +25,12 @@ public class OrderController {
                                    @Valid @RequestBody OrderCreateDTO dto) {
         String token = authHeader.replace("Bearer ", "");
         Long userId = jwtUtils.getUserIdFromToken(token);
-        log.info("创建订单: userId={}", userId);
         OrderVO vo = orderService.create(userId, dto);
         return Result.success(vo);
     }
 
     @GetMapping("/{id}")
     public Result<OrderVO> detail(@PathVariable Long id) {
-        log.info("查询订单详情: id={}", id);
         OrderVO vo = orderService.detail(id);
         return Result.success(vo);
     }
@@ -40,12 +38,21 @@ public class OrderController {
     @GetMapping("/list")
     public Result<PageResult<OrderVO>> list(@RequestHeader("Authorization") String authHeader,
                                              @RequestParam(defaultValue = "1") Integer pageNum,
-                                             @RequestParam(defaultValue = "10") Integer pageSize) {
+                                             @RequestParam(defaultValue = "10") Integer pageSize,
+                                             @RequestParam(required = false) Integer status) {
         String token = authHeader.replace("Bearer ", "");
         Long userId = jwtUtils.getUserIdFromToken(token);
-        log.info("查询用户订单: userId={}", userId);
-        PageResult<OrderVO> page = orderService.listByUser(userId, pageNum, pageSize);
+        PageResult<OrderVO> page = orderService.listByUser(userId, pageNum, pageSize, status);
         return Result.success(page);
+    }
+
+    @PostMapping("/{id}/pay")
+    public Result<Void> pay(@RequestHeader("Authorization") String authHeader,
+                             @PathVariable Long id) {
+        String token = authHeader.replace("Bearer ", "");
+        Long userId = jwtUtils.getUserIdFromToken(token);
+        orderService.pay(userId, id);
+        return Result.success();
     }
 
     @PostMapping("/{id}/cancel")
@@ -53,8 +60,16 @@ public class OrderController {
                                 @PathVariable Long id) {
         String token = authHeader.replace("Bearer ", "");
         Long userId = jwtUtils.getUserIdFromToken(token);
-        log.info("取消订单: id={}, userId={}", id, userId);
         orderService.cancel(userId, id);
+        return Result.success();
+    }
+
+    @PostMapping("/{id}/confirm")
+    public Result<Void> confirm(@RequestHeader("Authorization") String authHeader,
+                                 @PathVariable Long id) {
+        String token = authHeader.replace("Bearer ", "");
+        Long userId = jwtUtils.getUserIdFromToken(token);
+        orderService.confirm(userId, id);
         return Result.success();
     }
 }
